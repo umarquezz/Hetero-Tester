@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hetero Tester 3000</title>
+<style>
+  :root{
+    --bg:#05060a;
+    --panel:#0d1018;
+    --neon:#00ff9d;
+    --neon2:#00e0ff;
+    --pink:#ff4fa3;
+    --red:#ff3b5c;
+    --gold:#ffd54a;
+    --txt:#e9f0ff;
+    --muted:#7a869a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(0,255,157,.08), transparent 60%),
+      radial-gradient(900px 500px at 50% 110%, rgba(0,224,255,.08), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    overflow-x:hidden;
+  }
+  .app{
+    width:100%;
+    max-width:520px;
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:22px;
+    padding:26px 22px 30px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
+    position:relative;
+    overflow:hidden;
+  }
+  .brand{
+    text-align:center;
+    margin-bottom:18px;
+  }
+  .brand h1{
+    font-size:30px;
+    letter-spacing:.5px;
+    font-weight:800;
+    background:linear-gradient(90deg,var(--neon),var(--neon2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 30px rgba(0,255,157,.25);
+  }
+  .brand .tag{
+    display:inline-block;margin-top:6px;color:var(--muted);
+    font-size:12.5px;letter-spacing:2px;text-transform:uppercase;
+  }
+  .screen{display:none;animation:fade .4s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .lead{color:var(--muted);text-align:center;font-size:14.5px;line-height:1.55;margin:8px 4px 22px}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+  .field input{
+    width:100%;background:#0a0d14;border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;padding:13px 14px;color:var(--txt);font-size:15px;outline:none;
+    transition:border .2s, box-shadow .2s;
+  }
+  .field input:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(0,255,157,.12)}
+
+  .btn{
+    width:100%;border:none;cursor:pointer;font-size:16px;font-weight:700;
+    padding:15px;border-radius:14px;color:#00120a;
+    background:linear-gradient(90deg,var(--neon),var(--neon2));
+    letter-spacing:.4px;transition:transform .1s, box-shadow .2s, filter .2s;
+    box-shadow:0 12px 30px rgba(0,255,157,.25);
+  }
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.3)}
+  .btn.ghost{background:transparent;color:var(--txt);border:1px solid rgba(255,255,255,.18);box-shadow:none}
+  .btn+.btn{margin-top:10px}
+
+  .vs{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 4px}
+  .vs .who{flex:1;text-align:center;background:#0a0d14;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;font-weight:700;font-size:14px;color:#cfe}
+  .vs .bolt{font-weight:900;color:var(--pink);font-size:18px;letter-spacing:1px}
+
+  /* camera */
+  .cam-wrap{
+    position:relative;border-radius:18px;overflow:hidden;background:#000;
+    aspect-ratio:3/4;border:1px solid rgba(255,255,255,.1);
+    box-shadow:inset 0 0 60px rgba(0,0,0,.6);
+  }
+  #video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+  .overlay{position:absolute;inset:0;pointer-events:none}
+  .guide{
+    position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+    width:56%;aspect-ratio:3/4;border-radius:50%;
+    border:2px dashed rgba(0,255,157,.7);
+    box-shadow:0 0 0 2000px rgba(0,0,0,.35);
+  }
+  .corner{position:absolute;width:26px;height:26px;border:3px solid var(--neon);opacity:.9}
+  .corner.tl{top:14px;left:14px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+  .corner.tr{top:14px;right:14px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+  .corner.bl{bottom:14px;left:14px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+  .corner.br{bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+  .scanline{
+    position:absolute;left:0;right:0;height:3px;top:0;
+    background:linear-gradient(90deg,transparent,var(--neon),transparent);
+    box-shadow:0 0 18px var(--neon);opacity:0;
+  }
+  .scanning .scanline{opacity:1;animation:scan 1.3s linear infinite}
+  @keyframes scan{0%{top:6%}100%{top:94%}}
+  .scanning .guide{border-color:var(--neon2);animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 2000px rgba(0,0,0,.35), 0 0 20px rgba(0,224,255,.4) inset}50%{box-shadow:0 0 0 2000px rgba(0,0,0,.45), 0 0 40px rgba(0,224,255,.7) inset}}
+
+  .status{
+    text-align:center;margin:14px 0 4px;font-size:15px;min-height:22px;color:var(--txt);
+  }
+  .status b{color:var(--neon)}
+  .prog{height:8px;background:#0a0d14;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.08);margin:10px 0 16px}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--neon2));transition:width .1s}
+  .pct{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;margin-top:-8px;margin-bottom:14px}
+
+  .thumbs{display:flex;gap:10px;margin-bottom:6px}
+  .thumb{flex:1;background:#0a0d14;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px;text-align:center}
+  .thumb canvas{width:100%;border-radius:8px;transform:scaleX(-1);background:#000;aspect-ratio:3/4;object-fit:cover}
+  .thumb .lbl{font-size:12px;color:var(--muted);margin-top:6px}
+  .thumb .lbl.done{color:var(--neon)}
+
+  .err{background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.4);color:#ffd7de;padding:12px;border-radius:12px;font-size:13.5px;text-align:center;margin-bottom:12px;line-height:1.5}
+
+  /* results */
+  .verdict{text-align:center;margin-bottom:8px}
+  .card{
+    border-radius:18px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden;
+    border:1px solid rgba(255,255,255,.1);
+  }
+  .card .role{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.85}
+  .card .name{font-size:24px;font-weight:800;margin:4px 0 8px}
+  .card .msg{font-size:14.5px;line-height:1.55}
+  .card.win{
+    background:linear-gradient(180deg,rgba(0,255,157,.16),rgba(0,224,255,.05));
+    border-color:rgba(0,255,157,.5);box-shadow:0 0 40px rgba(0,255,157,.15);
+  }
+  .card.win .role{color:var(--gold)}
+  .card.win .emoji{font-size:40px}
+  .card.lose{
+    background:linear-gradient(180deg,rgba(255,79,163,.14),rgba(255,59,92,.05));
+    border-color:rgba(255,79,163,.45);
+  }
+  .card.lose .role{color:var(--pink)}
+  .card.lose .emoji{font-size:40px}
+  .badge{position:absolute;top:12px;right:14px;font-size:13px;font-weight:800;padding:5px 10px;border-radius:99px}
+  .badge.w{background:var(--gold);color:#3a2b00}
+  .badge.l{background:var(--pink);color:#3a0021}
+
+  .disclaimer{
+    margin-top:6px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6;
+    background:#0a0d14;border:1px dashed rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;
+  }
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:16px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="app">
+  <div class="brand">
+    <h1>HETERO TESTER 3000</h1>
+    <span class="tag">scanner biométrico · v3.0</span>
+  </div>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <p class="lead">Dois desafiantes. Uma câmera. Um veredito.<br>
+      O scanner facial vai cruzar os dados e revelar quem passou no teste. 🔬</p>
+
+    <div class="field">
+      <label>Desafiante 1</label>
+      <input id="name1" type="text" placeholder="Pessoa 1" maxlength="18">
+    </div>
+    <div class="field">
+      <label>Desafiante 2</label>
+      <input id="name2" type="text" placeholder="Pessoa 2" maxlength="18">
+    </div>
+
+    <div class="vs">
+      <div class="who" id="who1">Pessoa 1</div>
+      <div class="bolt">VS</div>
+      <div class="who" id="who2">Pessoa 2</div>
+    </div>
+
+    <button class="btn" id="startBtn" style="margin-top:16px">⚡ Ligar Scanner</button>
+    <p class="foot">requer acesso à câmera · 100% para diversão</p>
+  </section>
+
+  <!-- CAMERA -->
+  <section id="screen-camera" class="screen">
+    <div id="camError" class="err" style="display:none"></div>
+
+    <div class="cam-wrap" id="camWrap">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="overlay">
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="guide"></div>
+        <div class="scanline"></div>
+      </div>
+    </div>
+
+    <div class="status" id="camStatus">Posicione o rosto de <b id="turnName">Pessoa 1</b> no centro.</div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="pct" id="pctTxt">pronto</div>
+
+    <div class="thumbs">
+      <div class="thumb"><canvas id="thumb1" width="120" height="160"></canvas><div class="lbl" id="lbl1">aguardando</div></div>
+      <div class="thumb"><canvas id="thumb2" width="120" height="160"></canvas><div class="lbl" id="lbl2">aguardando</div></div>
+    </div>
+
+    <button class="btn" id="scanBtn">📸 Escanear Pessoa 1</button>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" class="screen">
+    <div class="verdict">
+      <p class="lead" style="margin:2px 0 14px">Análise concluída. Veredito do scanner:</p>
+    </div>
+
+    <div class="card win" id="cardWin">
+      <span class="badge w">APROVADO</span>
+      <div class="emoji">🏆</div>
+      <div class="role">Resultado: HÉTERO</div>
+      <div class="name" id="winName">—</div>
+      <div class="msg" id="winMsg"></div>
+    </div>
+
+    <div class="card lose" id="cardLose">
+      <span class="badge l">DETECTADO</span>
+      <div class="emoji">🌈</div>
+      <div class="role">Resultado: GAY</div>
+      <div class="name" id="loseName">—</div>
+      <div class="msg" id="loseMsg"></div>
+    </div>
+
+    <div class="disclaimer">
+      🤫 <b>Spoiler:</b> este "scanner" é 100% aleatório e não detecta absolutamente nada —
+      é só uma brincadeira pra rir com os amigos. Sexualidade não se testa, se respeita. ❤️🧡💛💚💙💜
+    </div>
+
+    <button class="btn" id="againBtn" style="margin-top:16px">🔁 Jogar de novo</button>
+    <button class="btn ghost" id="homeBtn">Trocar jogadores</button>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const screens = {home:$('screen-home'), camera:$('screen-camera'), result:$('screen-result')};
+  function show(name){ Object.values(screens).forEach(s=>s.classList.remove('active')); screens[name].classList.add('active'); }
+
+  let names = ['Pessoa 1','Pessoa 2'];
+  let stream = null;
+  let turn = 0;          // 0 -> pessoa 1, 1 -> pessoa 2
+  let scanning = false;
+
+  const video = $('video');
+
+  // live name preview on home
+  $('name1').addEventListener('input', e => $('who1').textContent = e.target.value.trim() || 'Pessoa 1');
+  $('name2').addEventListener('input', e => $('who2').textContent = e.target.value.trim() || 'Pessoa 2');
+
+  // START
+  $('startBtn').addEventListener('click', async () => {
+    names = [
+      ($('name1').value.trim() || 'Pessoa 1'),
+      ($('name2').value.trim() || 'Pessoa 2')
+    ];
+    turn = 0;
+    resetCamUI();
+    show('camera');
+    await startCamera();
+  });
+
+  async function startCamera(){
+    $('camError').style.display = 'none';
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ideal:640}, height:{ideal:800} }, audio:false });
+      video.srcObject = stream;
+      $('scanBtn').disabled = false;
+    }catch(err){
+      $('scanBtn').disabled = true;
+      $('camError').style.display = 'block';
+      $('camError').innerHTML = 'Não consegui acessar a câmera 😕<br>Permita o acesso à câmera nas configurações do navegador e tente novamente.';
+      $('camStatus').innerHTML = 'Câmera indisponível.';
+    }
+  }
+
+  function stopCamera(){
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  }
+
+  function resetCamUI(){
+    turn = 0; scanning = false;
+    $('progBar').style.width = '0%';
+    $('pctTxt').textContent = 'pronto';
+    $('camWrap').classList.remove('scanning');
+    $('turnName').textContent = names[0];
+    $('camStatus').innerHTML = 'Posicione o rosto de <b id="turnName">'+names[0]+'</b> no centro.';
+    $('scanBtn').textContent = '📸 Escanear ' + names[0];
+    $('scanBtn').disabled = false;
+    ['1','2'].forEach(n=>{
+      const c = $('thumb'+n); const ctx=c.getContext('2d');
+      ctx.fillStyle='#000'; ctx.fillRect(0,0,c.width,c.height);
+      $('lbl'+n).textContent='aguardando'; $('lbl'+n).classList.remove('done');
+    });
+  }
+
+  // SCAN
+  $('scanBtn').addEventListener('click', () => { if(!scanning) runScan(); });
+
+  function runScan(){
+    scanning = true;
+    $('scanBtn').disabled = true;
+    $('camWrap').classList.add('scanning');
+    const label = names[turn];
+    const phrases = [
+      'Alinhando pontos faciais de <b>'+label+'</b>…',
+      'Medindo simetria e microexpressões…',
+      'Cruzando com o banco biométrico…',
+      'Calculando índice heterométrico…'
+    ];
+    let p = 0, phase = 0;
+    $('pctTxt').textContent = '0%';
+    $('camStatus').innerHTML = phrases[0];
+
+    const tick = setInterval(() => {
+      p += Math.random()*7 + 3;
+      if(p >= 100) p = 100;
+      $('progBar').style.width = p + '%';
+      $('pctTxt').textContent = Math.floor(p) + '%';
+      const idx = Math.min(phrases.length-1, Math.floor(p/25));
+      if(idx !== phase){ phase = idx; $('camStatus').innerHTML = phrases[idx]; }
+
+      if(p >= 100){
+        clearInterval(tick);
+        captureThumb(turn);
+        $('camWrap').classList.remove('scanning');
+        $('lbl'+(turn+1)).textContent = 'lido ✓';
+        $('lbl'+(turn+1)).classList.add('done');
+        scanning = false;
+
+        if(turn === 0){
+          turn = 1;
+          $('progBar').style.width = '0%';
+          $('pctTxt').textContent = 'pronto';
+          $('camStatus').innerHTML = 'Ótimo! Agora posicione o rosto de <b>'+names[1]+'</b> no centro.';
+          $('scanBtn').textContent = '📸 Escanear ' + names[1];
+          $('scanBtn').disabled = false;
+        } else {
+          analyze();
+        }
+      }
+    }, 90);
+  }
+
+  function captureThumb(i){
+    const c = $('thumb'+(i+1));
+    const ctx = c.getContext('2d');
+    try{
+      const vw = video.videoWidth, vh = video.videoHeight;
+      if(vw && vh){
+        // center-crop to 3:4
+        const targetRatio = c.width/c.height;
+        let sw = vw, sh = vw/targetRatio;
+        if(sh > vh){ sh = vh; sw = vh*targetRatio; }
+        const sx = (vw-sw)/2, sy = (vh-sh)/2;
+        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      }
+    }catch(e){ /* frame not ready */ }
+  }
+
+  function analyze(){
+    $('scanBtn').disabled = true;
+    $('camStatus').innerHTML = '🧠 Cruzando dados dos dois desafiantes…';
+    let p = 0;
+    $('progBar').style.width='0%';
+    const tick = setInterval(()=>{
+      p += Math.random()*9 + 4;
+      if(p>=100) p=100;
+      $('progBar').style.width = p+'%';
+      $('pctTxt').textContent = Math.floor(p)+'%';
+      if(p>=100){
+        clearInterval(tick);
+        setTimeout(showResult, 500);
+      }
+    }, 100);
+  }
+
+  function showResult(){
+    stopCamera();
+    // >>> resultado 100% aleatório <<<
+    const winner = Math.random() < 0.5 ? 0 : 1;
+    const loser = winner === 0 ? 1 : 0;
+
+    const winMsgs = [
+      'PARABÉNS! 🎉 O scanner apontou o índice heterométrico mais alto da sala. Pode comemorar!',
+      'APROVADO com louvor! 🏆 A leitura facial não deixou dúvidas. Você venceu esta rodada!',
+      'Detector cravou: HÉTERO certificado nível máximo. 🎊 Vitória é sua!'
+    ];
+    const loseMsgs = [
+      'Que pena! 😅 O scanner te detectou nesta rodada. Você perdeu o duelo… mas ganhou o arco-íris. 🌈',
+      'Ihhh… 📡 a leitura facial travou em você. Derrota nesta partida — a revanche te espera!',
+      'O detector apitou! 🚨 Você foi o escolhido da rodada. Perdeu o teste, mas segue estiloso. 🌈✨'
+    ];
+
+    $('winName').textContent = names[winner];
+    $('loseName').textContent = names[loser];
+    $('winMsg').textContent = winMsgs[Math.floor(Math.random()*winMsgs.length)];
+    $('loseMsg').textContent = loseMsgs[Math.floor(Math.random()*loseMsgs.length)];
+
+    show('result');
+    launchConfetti();
+  }
+
+  // buttons on result
+  $('againBtn').addEventListener('click', async () => {
+    resetCamUI();
+    show('camera');
+    await startCamera();
+  });
+  $('homeBtn').addEventListener('click', () => {
+    stopCamera();
+    show('home');
+  });
+
+  // ---- confetti ----
+  const cvs = $('confetti');
+  const cx = cvs.getContext('2d');
+  let parts = [], anim = null;
+  function sizeCanvas(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+  addEventListener('resize', sizeCanvas); sizeCanvas();
+
+  function launchConfetti(){
+    sizeCanvas();
+    const colors = ['#00ff9d','#00e0ff','#ff4fa3','#ffd54a','#ff3b5c','#a06bff'];
+    parts = [];
+    for(let i=0;i<160;i++){
+      parts.push({
+        x: Math.random()*cvs.width,
+        y: -20 - Math.random()*cvs.height*0.5,
+        r: 4 + Math.random()*6,
+        c: colors[i % colors.length],
+        vy: 2 + Math.random()*3.5,
+        vx: -1.5 + Math.random()*3,
+        rot: Math.random()*Math.PI,
+        vr: -0.15 + Math.random()*0.3
+      });
+    }
+    if(anim) cancelAnimationFrame(anim);
+    const start = performance.now();
+    (function frame(t){
+      cx.clearRect(0,0,cvs.width,cvs.height);
+      let alive = false;
+      parts.forEach(p=>{
+        p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+        if(p.y < cvs.height+20) alive = true;
+        cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot);
+        cx.fillStyle=p.c; cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);
+        cx.restore();
+      });
+      if(alive && t-start < 6000){ anim = requestAnimationFrame(frame); }
+      else { cx.clearRect(0,0,cvs.width,cvs.height); }
+    })(start);
+  }
+
+  // cleanup on unload
+  addEventListener('beforeunload', stopCamera);
+})();
+</script>
+</body>
+</html>
